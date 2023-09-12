@@ -88,9 +88,10 @@ class Controller extends BaseController
 	{
 		$readedFile = $file;
 		$filename = time() . $readedFile->getClientOriginalName();
+		// $filename = time() . $readedFile['name'];
 		$file->move(public_path($path), $filename);
 
-		return $filepath = $path . $filename;
+		return $path . $filename;
 	}
 
 	public function sendEmail($view, $data, $to, $subject)

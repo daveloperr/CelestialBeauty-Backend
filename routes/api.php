@@ -23,7 +23,7 @@ Route::post('ticket/list', 'TicketController@ShowTickets')
     ->name('ticket-list');
 
 Route::post('ticket/add', 'TicketController@AddTicket')
-    ->middleware(['validate-api-key', 'validate-access-token'])
+    ->middleware('validate-api-key')
     ->name('new-ticket');
 
 Route::post('ticket/update/{ticket_id}', 'TicketController@UpdateTicket')
