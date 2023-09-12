@@ -16,12 +16,12 @@ class Ticket extends Model
         'ticket_id',
         'account_number',
         'account_name',
-        'email',
+        // 'email',
         'phone_number',
         'address',
-        'title',
-        'type',
-        'cluster',
+        // 'title',
+        // 'type',
+        'area',
         'category',
         'description',
         'modem_picture',
@@ -30,5 +30,10 @@ class Ticket extends Model
         'updated_by',
         'deleted_by',
     ];
+
+    public function getAddressAttribute($value)
+    {
+        return !$value? $value:unserialize($value);
+    }
 
 }

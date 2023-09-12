@@ -23,13 +23,15 @@ class TicketController extends Controller
         try {
             $input = $request->only('page', 'limit', 'search', 'filter', 'tabStatus');
 
-            $data = Ticket::skip($input['page'] * $input['limit'])->take($input['limit'])
+            $data = Ticket::orderBy('ticket_id', 'DESC')
+                    ->skip($input['page'] * $input['limit'])->take($input['limit'])
                     ->when($input['tabStatus'] !== 'all', function ($query) use ($input) {
                         if ($input['tabStatus'] === 'Pending' || $input['tabStatus'] === 'Resolved') {
                             $query->where('status', $input['tabStatus']);
-                        } elseif ($input['tabStatus'] === 'In-Progress') {
-                            $query->where('status', 'In Progress');
                         }
+                        // elseif ($input['tabStatus'] === 'In-Progress') {
+                        //     $query->where('status', 'In Progress');
+                        // }
                     })
                     ->when($input['tabStatus'] === 'Archived', function ($query) {
                         $query->onlyTrashed();
@@ -76,29 +78,29 @@ class TicketController extends Controller
     }
 
     public function AddTicket(Request $request){
-        $basic = $request->header('Authorization');
-        $split = explode(' ', $basic);
-        $isAdmin = true;
-        $user = $this->getPayload($split[1], $isAdmin);
-        if (!$user)
-            return response((array) [
-                'error' => 'Unauthorized',
-            ], 401);
+        // $basic = $request->header('Authorization');
+        // $split = explode(' ', $basic);
+        // $isAdmin = true;
+        // $user = $this->getPayload($split[1], $isAdmin);
+        // if (!$user)
+        //     return response((array) [
+        //         'error' => 'Unauthorized',
+        //     ], 401);
 
         try {
 
             $input = Validator::make($request->all(), [
                 'account_number' => 'required|integer',
                 'account_name' => 'required|string',
-                'email' => 'required|string|email',
+                // 'email' => 'required|string|email',
                 'phone_number' => 'required|string',
                 'address' => 'required|string',
-                'title' => 'required|string',
-                'type' => 'required|string',
+                // 'title' => 'required|string',
+                // 'type' => 'required|string',
                 'area' => 'required|string',
                 'category' => 'required|string',
                 'description' => 'required|string',
-                'modem_picture' => 'required|string',
+                'modem_picture' => 'required',
             ]);
 
             if ($input->fails())
@@ -111,11 +113,11 @@ class TicketController extends Controller
             $data = $request->only(
                 'account_number',
                 'account_name',
-                'email',
+                // 'email',
                 'phone_number',
                 'address',
-                'title',
-                'type',
+                // 'title',
+                // 'type',
                 'area',
                 'category',
                 'description',
@@ -130,7 +132,10 @@ class TicketController extends Controller
             $is_ticket_exist = Ticket::where('ticket_id', $data['ticket_id'])
                 ->withTrashed()
                 ->first();
+
             $data['status'] = 'Pending';
+            $data['address'] = serialize(json_decode($data['address'], true));
+            $data['modem_picture'] = $this->uploadFile('/documents/tickets/images/', $data['modem_picture']);
 
 
             if ($is_ticket_exist)
@@ -139,9 +144,7 @@ class TicketController extends Controller
                     'status' => "error"
                 ], 400);
 
-            $ifdataIsAdded = Ticket::firstOrCreate($data, [
-                'updated_by' => $user['id'],
-            ]);
+            $ifdataIsAdded = Ticket::firstOrCreate($data);
 
             if(!$ifdataIsAdded){
                 return response((array) [
@@ -178,11 +181,11 @@ class TicketController extends Controller
             $input = Validator::make($request->all(), [
                 'account_number' => 'required|integer',
                 'account_name' => 'required|string',
-                'email' => 'required|string',
+                // 'email' => 'required|string',
                 'phone_number' => 'required|string',
                 'address' => 'required|string',
-                'title' => 'required|string',
-                'type' => 'required|string',
+                // 'title' => 'required|string',
+                // 'type' => 'required|string',
                 'area' => 'required|string',
                 'category' => 'required|string',
                 'description' => 'required|string',
@@ -198,11 +201,11 @@ class TicketController extends Controller
             $data = $request->only(
                 'account_number',
                 'account_name',
-                'email',
+                // 'email',
                 'phone_number',
                 'address',
-                'title',
-                'type',
+                // 'title',
+                // 'type',
                 'area',
                 'category',
                 'description',
