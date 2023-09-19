@@ -30,6 +30,9 @@ class CreateTicket extends Migration
             $table->string('modem_picture');
             $table->string('timing')->nullable();
             $table->enum('status', ['Pending', 'Resolved', 'Archived'])->default('Pending');
+            $table->longText('feedback')->nullable();
+            $table->longText('remarks')->nullable();
+            $table->number('ratings')->nullable();
             $table->string('updated_by')->nullable();
             $table->string('deleted_by')->nullable();
             $table->timestamps();

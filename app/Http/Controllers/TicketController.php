@@ -179,17 +179,20 @@ class TicketController extends Controller
         try {
 
             $input = Validator::make($request->all(), [
-                'account_number' => 'required|integer',
-                'account_name' => 'required|string',
-                // 'email' => 'required|string',
-                'phone_number' => 'required|string',
-                'address' => 'required|string',
-                // 'title' => 'required|string',
-                // 'type' => 'required|string',
-                'area' => 'required|string',
-                'category' => 'required|string',
-                'description' => 'required|string',
-                'modem_picture' => 'required|string',
+                // 'account_number' => 'required|integer',
+                // 'account_name' => 'required|string',
+                // // 'email' => 'required|string',
+                // 'phone_number' => 'required|string',
+                // 'address' => 'required|string',
+                // // 'title' => 'required|string',
+                // // 'type' => 'required|string',
+                // 'area' => 'required|string',
+                // 'category' => 'required|string',
+                // 'description' => 'required|string',
+                'status' => 'required|string',
+                // 'feedback' => 'required|string',
+                'remarks' => 'required|string',
+                'ratings' => 'required|numeric',
             ]);
 
             if ($input->fails())
@@ -199,18 +202,21 @@ class TicketController extends Controller
                 ], 400);
 
             $data = $request->only(
-                'account_number',
-                'account_name',
-                // 'email',
-                'phone_number',
-                'address',
-                // 'title',
-                // 'type',
-                'area',
-                'category',
-                'description',
-                'modem_picture',
+                // 'account_number',
+                // 'account_name',
+                // // 'email',
+                // 'phone_number',
+                // 'address',
+                // // 'title',
+                // // 'type',
+                // 'area',
+                // 'category',
+                // 'description',
+                // 'modem_picture',
                 'status',
+                'feedback',
+                'remarks',
+                'ratings',
             );
 
             $data['ticket_id'] = $request->route('ticket_id');
@@ -233,12 +239,22 @@ class TicketController extends Controller
             $dateNow = Carbon::now();
             $resolvedDate = $dateNow->diffForHumans($is_ticket_exist['created_at']);
 
+            $data['timing'] = $resolvedDate;
+            $data['updated_by'] = $user['id'];
+            
             $ifDataEdited = Ticket::where('ticket_id', $request->route('ticket_id'))
-                            ->update([
-                                'timing' => $resolvedDate,
-                                'status' => $data['status'],
-                                'updated_by' => $user['id']
-                            ]);
+                            ->update($data);
+
+            // $temp = Ticket::select('timing')->where('ticket_id', $request->route('ticket_id'))->get()->first();
+            // dd($temp);
+
+            if(!$ifDataEdited){
+                return response((array) [
+                    'message' => 'There is an error occurred while updating',
+                    'status' => 'error',
+                ], 400)
+                    ->header('Content-Type', 'application/json');
+            }
 
             return response((array) [
                 'data' => $ifDataEdited,

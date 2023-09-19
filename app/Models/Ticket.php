@@ -27,6 +27,9 @@ class Ticket extends Model
         'modem_picture',
         'timing',
         'status',
+        'remarks',
+        'feedback',
+        'ratings',
         'updated_by',
         'deleted_by',
     ];
