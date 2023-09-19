@@ -28,7 +28,7 @@ class CreateTicket extends Migration
             $table->enum('category', ['No Internet Connection']);
             $table->longText('description');
             $table->string('modem_picture');
-            $table->string('timing')->nullable();
+            $table->longText('timing')->nullable();
             $table->enum('status', ['Pending', 'Resolved', 'Archived'])->default('Pending');
             $table->longText('feedback')->nullable();
             $table->longText('remarks')->nullable();
