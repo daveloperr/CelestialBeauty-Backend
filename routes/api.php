@@ -22,17 +22,21 @@ Route::post('ticket/list', 'TicketController@ShowTickets')
     ->middleware(['validate-api-key', 'validate-access-token'])
     ->name('ticket-list');
 
+Route::post('ticket/view/{ticket_id}', 'TicketController@ViewTicket')
+    ->middleware(['validate-api-key', 'validate-access-token'])
+    ->name('view-ticket');
+
 Route::post('ticket/add', 'TicketController@AddTicket')
     ->middleware('validate-api-key')
     ->name('new-ticket');
 
 Route::post('ticket/update/{ticket_id}', 'TicketController@UpdateTicket')
     ->middleware(['validate-api-key', 'validate-access-token'])
-    ->name('new-ticket');
+    ->name('update-ticket');
 
 Route::post('ticket/archive/{ticket_id}', 'TicketController@ArchiveTicket')
     ->middleware(['validate-api-key', 'validate-access-token'])
-    ->name('new-ticket');
+    ->name('archive-ticket');
 
 
 
