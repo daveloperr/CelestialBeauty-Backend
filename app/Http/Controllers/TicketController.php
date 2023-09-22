@@ -77,6 +77,42 @@ class TicketController extends Controller
         }
     }
 
+    public function ViewTicket(Request $request){
+        $basic = $request->header('Authorization');
+        $split = explode(' ', $basic);
+        $isAdmin = true;
+        $user = $this->getPayload($split[1], $isAdmin);
+
+        if (!$user)
+            return response((array) [
+                'error' => 'Unauthorized',
+            ], 401);
+
+        try {
+
+            $data = Ticket::where('ticket_id', $request->route('ticket_id'))->first();
+
+            if(!$data){
+                return response((array) [
+                    'message' => "No Ticket Found!",
+                    'status' => 'error',
+                ], 404)
+                    ->header('Content-Type', 'application/json');
+            }
+
+            // Value null if path does not exist
+            $data->modem_picture = isset($data->modem_picture) && $data->modem_picture === 'null'? null : env('APP_URL').$data->modem_picture;
+
+            return response((array) [
+                'data' => $data,
+                'status' => 'success',
+            ], 200)
+                ->header('Content-Type', 'application/json');
+        } catch (Exception $exc) {
+            return response($exc, 500);
+        }
+    }
+
     public function AddTicket(Request $request){
         // $basic = $request->header('Authorization');
         // $split = explode(' ', $basic);
@@ -241,7 +277,7 @@ class TicketController extends Controller
 
             $data['timing'] = $resolvedDate;
             $data['updated_by'] = $user['id'];
-            
+
             $ifDataEdited = Ticket::where('ticket_id', $request->route('ticket_id'))
                             ->update($data);
 
