@@ -229,6 +229,7 @@ class TicketController extends Controller
                 // 'feedback' => 'required|string',
                 'remarks' => 'required|string',
                 'ratings' => 'required|numeric',
+                'cluster' => 'required|string',
             ]);
 
             if ($input->fails())
@@ -253,6 +254,7 @@ class TicketController extends Controller
                 'feedback',
                 'remarks',
                 'ratings',
+                'cluster',
             );
 
             $data['ticket_id'] = $request->route('ticket_id');

@@ -22,6 +22,7 @@ class Ticket extends Model
         // 'title',
         // 'type',
         'area',
+        'cluster',
         'category',
         'description',
         'modem_picture',
